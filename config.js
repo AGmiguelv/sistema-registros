@@ -1,0 +1,2 @@
+const SUPABASE_URL = 'https://pampnylagzuitookyakh.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBhbXBueWxhZ3p1aXRvb2t5YWtoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc3Mzc4OTAsImV4cCI6MjA5MzMxMzg5MH0.lh_5eYaAbZre9wEjNf0FU4PngAsjMb4kc03oNLiuch0';

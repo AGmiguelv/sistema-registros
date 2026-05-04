@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportes — Sistema de Registros</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rojo: #cc0000;
+      --azul: #1a73e8;
+      --verde: #34a853;
+      --amarillo: #f9a825;
+      --fondo: #0a0a0f;
+      --superficie: #13131a;
+      --superficie2: #1a1a25;
+      --borde: #1e1e2e;
+      --texto: #e8e8f0;
+      --texto-dim: #6b6b80;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      min-height: 100vh;
+    }
+
+    nav {
+      background: var(--superficie);
+      border-bottom: 1px solid var(--borde);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-logo span {
+      background: var(--azul);
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .badge-reporte {
+      padding: 4px 12px;
+      background: rgba(26,115,232,0.15);
+      border: 1px solid rgba(26,115,232,0.3);
+      border-radius: 20px;
+      font-size: 11px;
+      color: #6ba3f5;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--texto-dim);
+      margin-bottom: 32px;
+    }
+
+    .registros-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .registro-card {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .registro-card:hover { border-color: rgba(255,255,255,0.1); transform: translateY(-1px); }
+    .registro-card.amarillo { border-left: 3px solid var(--amarillo); }
+    .registro-card.rojo { border-left: 3px solid var(--rojo); }
+    .registro-card.azul { border-left: 3px solid var(--azul); }
+    .registro-card.verde { border-left: 3px solid var(--verde); }
+
+    .registro-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .registro-nombre {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-amarillo { background: rgba(249,168,37,0.15); color: var(--amarillo); }
+    .badge-rojo { background: rgba(204,0,0,0.15); color: #ff6b6b; }
+    .badge-azul { background: rgba(26,115,232,0.15); color: #6ba3f5; }
+    .badge-verde { background: rgba(52,168,83,0.15); color: #6bcf8a; }
+
+    .registro-meta {
+      font-size: 12px;
+      color: var(--texto-dim);
+      display: flex;
+      gap: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--texto-dim);
+    }
+
+    .empty-state .icon { font-size: 40px; margin-bottom: 16px; }
+    .empty-state h3 { font-family: 'Syne', sans-serif; font-size: 18px; color: var(--texto); margin-bottom: 8px; }
+
+    /* DETAIL */
+    .detail-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(10,10,15,0.85);
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px;
+      overflow-y: auto;
+    }
+
+    .detail-overlay.active { display: flex; }
+
+    .detail-panel {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: 20px;
+      width: 100%; max-width: 640px;
+      padding: 28px;
+      margin: auto;
+      animation: fadeUp 0.3s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .detail-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .btn-close {
+      background: none; border: none;
+      color: var(--texto-dim);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .seccion {
+      margin-bottom: 24px;
+    }
+
+    .seccion-titulo {
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--rojo);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(204,0,0,0.2);
+    }
+
+    .campo-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .campo-label {
+      color: var(--texto-dim);
+      min-width: 160px;
+      flex-shrink: 0;
+    }
+
+    .campo-valor {
+      color: var(--texto);
+      word-break: break-word;
+    }
+
+    .step-progress {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+    }
+
+    .step-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--borde);
+    }
+
+    .step-bar.done { background: var(--verde); }
+    .step-bar.active { background: var(--amarillo); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <span>📊</span>
+    Sistema de Registros
+  </div>
+  <span class="badge-reporte">Modo Reportes</span>
+</nav>
+
+<main>
+  <div class="page-title">Reportes</div>
+  <div class="page-subtitle">Vista de solo lectura de todos los registros</div>
+
+  <div class="registros-grid" id="registros-grid">
+    <div class="empty-state">
+      <div class="icon">⏳</div>
+      <h3>Cargando...</h3>
+    </div>
+  </div>
+</main>
+
+<!-- Detail panel -->
+<div class="detail-overlay" id="detail-overlay">
+  <div class="detail-panel">
+    <div class="detail-header">
+      <div class="detail-title" id="detail-title"></div>
+      <button class="btn-close" onclick="cerrarDetalle()">✕</button>
+    </div>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+  const { createClient } = supabase;
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  async function cargarRegistros() {
+    const { data, error } = await sb.from('registros').select('*').order('fecha_actualizacion', { ascending: false });
+    if (error) return;
+    renderRegistros(data || []);
+  }
+
+  function renderRegistros(registros) {
+    const grid = document.getElementById('registros-grid');
+    if (registros.length === 0) {
+      grid.innerHTML = `<div class="empty-state"><div class="icon">📂</div><h3>No hay registros</h3></div>`;
+      return;
+    }
+
+    grid.innerHTML = registros.map(r => {
+      const d = r.datos || {};
+      let colorClass = 'amarillo', badgeClass = 'badge-amarillo', badgeText = 'En proceso';
+      if (r.estado === 'COMPLETO') { colorClass = 'verde'; badgeClass = 'badge-verde'; badgeText = 'Completado'; }
+      else if (d.estado === 'Denegado') { colorClass = 'rojo'; badgeClass = 'badge-rojo'; badgeText = 'Denegado'; }
+      else if (d.estado === 'Se retomó') { colorClass = 'azul'; badgeClass = 'badge-azul'; badgeText = 'Retomado'; }
+
+      const totalP = d.saltarPaso7 ? 7 : 8;
+      const pasoMostrar = Math.min(r.paso_guardado || 1, totalP);
+
+      return `<div class="registro-card ${colorClass}" onclick="verDetalle('${r.id}')">
+        <div class="registro-header">
+          <div class="registro-nombre">${r.nombre}</div>
+          <span class="badge ${badgeClass}">${badgeText}</span>
+        </div>
+        <div class="registro-meta">
+          <span>Paso ${pasoMostrar} de ${totalP}</span>
+          <span>${d.encargado || ''}</span>
+          <span>${formatFecha(r.fecha_actualizacion)}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function formatFecha(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return `${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`;
+  }
+
+  let registrosCache = [];
+
+  async function init() {
+    const { data } = await sb.from('registros').select('*').order('fecha_actualizacion', { ascending: false });
+    registrosCache = data || [];
+    renderRegistros(registrosCache);
+  }
+
+  function verDetalle(id) {
+    const r = registrosCache.find(x => x.id === id);
+    if (!r) return;
+    const d = r.datos || {};
+    const totalP = d.saltarPaso7 ? 7 : 8;
+    const paso = r.paso_guardado || 1;
+
+    document.getElementById('detail-title').textContent = r.nombre;
+
+    const campo = (label, valor) => valor ? `<div class="campo-row"><span class="campo-label">${label}</span><span class="campo-valor">${valor}</span></div>` : '';
+    const bool = v => v ? 'Sí' : 'No';
+
+    let html = `
+      <div class="step-progress">
+        ${Array.from({length: totalP}, (_, i) => `<div class="step-bar ${i+1 < paso ? 'done' : i+1 === paso ? 'active' : ''}"></div>`).join('')}
+      </div>
+
+      <div class="seccion">
+        <div class="seccion-titulo">Datos Principales</div>
+        ${campo('Encargado', d.encargado)}
+        ${campo('Proyecto', d.proyecto)}
+        ${campo('Tipo', d.tipo)}
+        ${campo('Producto', d.producto)}
+        ${campo('Fabricante', d.fabricanteProducto)}
+        ${campo('Empresa/Cliente', d.empresa)}
+        ${campo('Fecha de inicio', d.fechaInicio)}
+      </div>
+
+      <div class="seccion">
+        <div class="seccion-titulo">Investigación de campo</div>
+        ${campo('¿Dónde estamos?', d.dondeEstamos)}
+        ${campo('Plataformas', d.plataformas)}
+        ${campo('Competencia en México', d.competencia)}
+        ${campo('¿Quién?', d.cualCompetencia)}
+        ${campo('Mercados/nichos', d.mercados)}
+        ${campo('Soluciones similares', d.soluciones)}
+        ${campo('Complementaria/Nueva', d.complementaria)}
+        ${campo('¿Cuál?', d.cualComplementaria)}
+        ${campo('Tendencia WEB', d.tendencia)}
+        ${campo('Notas paso 1', d.notas1)}
+      </div>
+
+      <div class="seccion">
+        <div class="seccion-titulo">Presentación de resultados</div>
+        ${campo('Fabricantes', d.fabricantes)}
+        ${campo('Nichos en México', d.nichos)}
+        ${campo('¿Muestras?', d.muestras)}
+        ${campo('¿A quién?', d.aQuien)}
+        ${campo('Fecha solicitud', d.fechaSolicitud)}
+        ${campo('Fecha respuesta', d.fechaRespuesta)}
+        ${campo('Estado', d.estado)}
+        ${campo('Muestra distribuidor', d.muestrasDistribuidor)}
+        ${campo('¿A quién (dist.)?', d.aquienDistribuidor)}
+        ${campo('Notas paso 2', d.notas2)}
+      </div>`;
+
+    if (d.estado === 'Aprobado' || d.estado === 'Se retomó') {
+      html += `
+      <div class="seccion">
+        <div class="seccion-titulo">Importaciones</div>
+        ${campo('Consulta Mario - Inicio', d.fechaConsultaMario)}
+        ${campo('Consulta Mario - Respuesta', d.fechaRespuestaMario)}
+        ${campo('Consulta Jesús - Inicio', d.fechaConsultaJesus)}
+        ${campo('Consulta Jesús - Respuesta', d.fechaRespuestaJesus)}
+      </div>
+
+      <div class="seccion">
+        <div class="seccion-titulo">Revisión de fabricantes</div>
+        ${campo('Catálogo - Solicitud', d.fechaSolicitudCatalogo)}
+        ${campo('Catálogo - Selección', d.fechaSeleccionCatalogo)}
+        ${campo('Muestras - Solicitud', d.fechaSolicitudMuestras)}
+        ${campo('Muestras - Estimada', d.fechaEstimadaMuestras)}
+        ${campo('Muestras - Entrega', d.fechaEntregaMuestras)}
+        ${campo('Precios MOQs', d.preciosMOQs)}
+        ${campo('¿Cuál es el MOQ?', d.cualMOQs)}
+        ${campo('Notas paso 4', d.notas4)}
+      </div>
+
+      <div class="seccion">
+        <div class="seccion-titulo">Pruebas internas</div>
+        ${campo('¿Es de calidad?', d.esCalidad)}
+        ${campo('¿Aporta a la línea?', d.aportaLinea)}
+        ${campo('Notas', d.notas4b)}
+      </div>`;
+
+      if (!d.saltarPaso7) {
+        html += `
+      <div class="seccion">
+        <div class="seccion-titulo">Documentación interna</div>
+        ${campo('Carta', d.carta)}
+        ${campo('Listado componentes', d.listadoComponentes ? 'Sí' : '')}
+        ${campo('Etiquetas', bool(d.etiquetas))}
+        ${campo('Guías de uso', bool(d.guias))}
+        ${campo('Imágenes', bool(d.imagenes))}
+        ${campo('Hojas de datos', bool(d.hojasDatos))}
+        ${campo('Notas paso 5', d.notas5)}
+      </div>`;
+      }
+    }
+
+    document.getElementById('detail-content').innerHTML = html;
+    document.getElementById('detail-overlay').classList.add('active');
+  }
+
+  function cerrarDetalle() {
+    document.getElementById('detail-overlay').classList.remove('active');
+  }
+
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Sistema de Registros</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rojo: #cc0000;
+      --azul: #1a73e8;
+      --verde: #34a853;
+      --amarillo: #f9a825;
+      --fondo: #0a0a0f;
+      --superficie: #13131a;
+      --superficie2: #1a1a25;
+      --borde: #1e1e2e;
+      --texto: #e8e8f0;
+      --texto-dim: #6b6b80;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      background: var(--superficie);
+      border-bottom: 1px solid var(--borde);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-logo span {
+      background: var(--rojo);
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-user {
+      font-size: 13px;
+      color: var(--texto-dim);
+    }
+
+    .btn-logout {
+      padding: 6px 14px;
+      background: transparent;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      color: var(--texto-dim);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover { border-color: var(--rojo); color: var(--rojo); }
+
+    /* MAIN */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--texto-dim);
+      margin-top: 4px;
+    }
+
+    .btn-nuevo {
+      padding: 10px 20px;
+      background: var(--rojo);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 16px rgba(204,0,0,0.25);
+    }
+
+    .btn-nuevo:hover { transform: translateY(-1px); }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--texto-dim);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .tab.active {
+      background: var(--superficie2);
+      color: var(--texto);
+      font-weight: 600;
+    }
+
+    /* CARDS */
+    .registros-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .registro-card {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .registro-card:hover {
+      border-color: rgba(255,255,255,0.1);
+      transform: translateY(-1px);
+    }
+
+    .registro-card.amarillo { border-left: 3px solid var(--amarillo); }
+    .registro-card.rojo { border-left: 3px solid var(--rojo); }
+    .registro-card.azul { border-left: 3px solid var(--azul); }
+    .registro-card.verde { border-left: 3px solid var(--verde); }
+
+    .registro-info { flex: 1; }
+
+    .registro-nombre {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .registro-meta {
+      font-size: 12px;
+      color: var(--texto-dim);
+      display: flex;
+      gap: 12px;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-amarillo { background: rgba(249,168,37,0.15); color: var(--amarillo); }
+    .badge-rojo { background: rgba(204,0,0,0.15); color: #ff6b6b; }
+    .badge-azul { background: rgba(26,115,232,0.15); color: #6ba3f5; }
+    .badge-verde { background: rgba(52,168,83,0.15); color: #6bcf8a; }
+
+    .registro-actions {
+      display: flex;
+      gap: 8px;
+      margin-left: 16px;
+    }
+
+    .btn-accion {
+      padding: 6px 12px;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--texto-dim);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-accion:hover { border-color: var(--azul); color: var(--azul); }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--texto-dim);
+    }
+
+    .empty-state .icon { font-size: 40px; margin-bottom: 16px; }
+    .empty-state h3 { font-family: 'Syne', sans-serif; font-size: 18px; color: var(--texto); margin-bottom: 8px; }
+    .empty-state p { font-size: 13px; }
+
+    .loader-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(10,10,15,0.8);
+      align-items: center;
+      justify-content: center;
+    }
+    .loader-overlay.active { display: flex; }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid var(--borde);
+      border-top-color: var(--rojo);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 300;
+      background: rgba(10,10,15,0.85);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: 20px;
+      width: 100%; max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 28px;
+      animation: fadeUp 0.3s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .modal-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .modal-close {
+      background: none; border: none;
+      color: var(--texto-dim);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px;
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--texto); }
+
+    /* STEPS */
+    .steps-nav {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .step-dot {
+      min-width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--superficie2);
+      border: 1px solid var(--borde);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--texto-dim);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .step-dot.active { background: var(--rojo); border-color: var(--rojo); color: white; }
+    .step-dot.done { background: var(--verde); border-color: var(--verde); color: white; }
+
+    .step-content { display: none; }
+    .step-content.active { display: block; }
+
+    .campo { margin-bottom: 16px; }
+    .campo label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--texto-dim);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .campo input, .campo textarea, .campo select {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--fondo);
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      color: var(--texto);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: vertical;
+    }
+    .campo input:focus, .campo textarea:focus { border-color: var(--azul); }
+
+    .radio-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .radio-opt {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--texto);
+      cursor: pointer;
+    }
+    .radio-opt input { cursor: pointer; }
+
+    .sub-campo {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--superficie2);
+      border-radius: 8px;
+      border: 1px solid var(--borde);
+    }
+    .sub-campo.visible { display: block; }
+
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--borde);
+    }
+    .btn-modal {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-prev { background: var(--superficie2); color: var(--texto-dim); border: 1px solid var(--borde); }
+    .btn-next { background: var(--azul); color: white; }
+    .btn-save { background: var(--verde); color: white; }
+    .btn-draft { background: var(--amarillo); color: #000; }
+    .btn-modal:hover { opacity: 0.85; }
+
+    .error-inline {
+      font-size: 11px;
+      color: #ff6b6b;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .seccion-titulo {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--rojo);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(204,0,0,0.2);
+    }
+
+    .check-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .check-group label { font-size: 13px; color: var(--texto); cursor: pointer; margin: 0; text-transform: none; letter-spacing: 0; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 999;
+      display: none;
+      animation: fadeUp 0.3s ease;
+    }
+    .toast.success { background: var(--verde); color: white; }
+    .toast.error { background: var(--rojo); color: white; }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <span>📋</span>
+    Sistema de Registros
+  </div>
+  <div class="nav-right">
+    <span class="nav-user" id="nav-email"></span>
+    <button class="btn-logout" onclick="logout()">Cerrar sesión</button>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <div>
+      <div class="page-title">Proyectos</div>
+      <div class="page-subtitle">Gestiona todos los registros del sistema</div>
+    </div>
+    <button class="btn-nuevo" onclick="abrirNuevo()">+ Nuevo Registro</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="cambiarTab('todos', this)">Todos</button>
+    <button class="tab" onclick="cambiarTab('borrador', this)">En proceso</button>
+    <button class="tab" onclick="cambiarTab('completo', this)">Completados</button>
+  </div>
+
+  <div class="registros-grid" id="registros-grid">
+    <div class="empty-state">
+      <div class="icon">⏳</div>
+      <h3>Cargando...</h3>
+    </div>
+  </div>
+</main>
+
+<!-- Modal formulario -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-titulo">Nuevo Registro</div>
+      <button class="modal-close" onclick="cerrarModal()">✕</button>
+    </div>
+
+    <div class="steps-nav" id="steps-nav"></div>
+
+    <!-- PASO 1 -->
+    <div class="step-content active" id="step-1">
+      <div class="campo">
+        <label>Nombre del encargado *</label>
+        <input type="text" id="encargado" placeholder="Escribe el nombre...">
+        <div class="error-inline" id="err-encargado">Campo obligatorio</div>
+      </div>
+      <div class="campo">
+        <label>Proyecto *</label>
+        <input type="text" id="proyecto" placeholder="Nombre del proyecto...">
+        <div class="error-inline" id="err-proyecto">Campo obligatorio</div>
+      </div>
+      <div class="campo">
+        <label>Producto o negocio *</label>
+        <div class="radio-group">
+          <label class="radio-opt"><input type="radio" name="tipo" value="Producto" onchange="toggleTipo(this)"> Producto</label>
+          <label class="radio-opt"><input type="radio" name="tipo" value="Proyecto o Negocio" onchange="toggleTipo(this)"> Proyecto / Negocio</label>
+        </div>
+        <div class="error-inline" id="err-tipo">Selecciona una opción</div>
+        <div class="sub-campo" id="sub-producto">
+          <label style="font-size:11px;color:var(--texto-dim);text-transform:uppercase;letter-spacing:0.5px;">¿Qué producto? *</label>
+          <div class="radio-group" style="margin-top:8px;">
+            <label class="radio-opt"><input type="radio" name="producto" value="Fuente" onchange="toggleProducto(this)"> Fuente</label>
+            <label class="radio-opt"><input type="radio" name="producto" value="Batería" onchange="toggleProducto(this)"> Batería</label>
+            <label class="radio-opt"><input type="radio" name="producto" value="Cargador" onchange="toggleProducto(this)"> Cargador</label>
+          </div>
+          <div class="error-inline" id="err-producto">Selecciona un producto</div>
+          <div id="campo-fabricante" style="display:none;margin-top:12px;">
+            <label style="font-size:11px;color:var(--texto-dim);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;">Fabricante</label>
+            <input type="text" id="fabricanteProducto" placeholder="Nombre del fabricante...">
+          </div>
+        </div>
+      </div>
+      <div class="campo" id="campo-empresa" style="display:none;">
+        <label>Nombre empresa/cliente *</label>
+        <input type="text" id="empresa" placeholder="Nombre de la empresa...">
+        <div class="error-inline" id="err-empresa">Campo obligatorio</div>
+      </div>
+      <div class="campo">
+        <label>Fecha de inicio *</label>
+        <input type="date" id="fechaInicio">
+        <div class="error-inline" id="err-fecha">Campo obligatorio</div>
+      </div>
+    </div>
+
+    <!-- PASO 2 -->
+    <div class="step-content" id="step-2">
+      <div class="seccion-titulo">Investigación de campo</div>
+      <div class="campo">
+        <label>¿Mercadológicamente dónde estamos?</label>
+        <textarea id="dondeEstamos" rows="3"></textarea>
+      </div>
+      <div class="campo">
+        <label>¿Qué plataformas lo ofrece? (adjuntar link)</label>
+        <textarea id="plataformas" rows="3"></textarea>
+      </div>
+      <div class="campo">
+        <label>¿Hay competencia en México?</label>
+        <div class="radio-group">
+          <label class="radio-opt"><input type="radio" name="competencia" value="Sí" onchange="toggleCompetencia(this)"> Sí</label>
+          <label class="radio-opt"><input type="radio" name="competencia" value="No" onchange="toggleCompetencia(this)"> No</label>
+        </div>
+        <div class="sub-campo" id="sub-competencia">
+          <label style="font-size:11px;color:var(--texto-dim);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;">¿Quién?</label>
+          <textarea id="cualCompetencia" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="campo">
+        <label>Mercados o nichos que podríamos alcanzar</label>
+        <textarea id="mercados" rows="3"></textarea>
+      </div>
+      <div class="campo">
+        <label>¿Contamos con soluciones similares?</label>
+        <textarea id="soluciones" rows="3"></textarea>
+      </div>
+      <div class="campo">
+        <label>¿Complementaria una línea o se abre una nueva?</label>
+        <div class="radio-group">
+          <label class="radio-opt"><input type="radio" name="complementaria" value="Complementaria" onchange="toggleComplementaria(this)"> Complementaria</label>
+          <label class="radio-opt"><input type="radio" name="complementaria" value="Nueva línea" onchange="toggleComplementaria(this)"> Nueva línea</label>
+        </div>
+        <div class="sub-campo" id="sub-complementaria">
+          <label style="font-size:11px;color:var(--texto-dim);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;">¿Cuál?</label>
+          <textarea id="cualComplementaria" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="campo">
+        <label>Tendencia/recurrencia en búsqueda WEB (Google Trends)</label>
+        <textarea id="tendencia" rows="3"></textarea>
+      </div>
+      <div class="campo">
+        <label>Notas del primer paso</label>
+        <textarea id="notas1" rows="3"></textarea>
+      </div>
+    </div>
+
+    <!-- PASO 3 -->
+    <div class="step-content" id="step-3">
+      <div class="seccion-titulo">Presentación de resultados</div>
+      <div class="campo">
+        <label>Fabricantes</label>
+        <textarea id="fabricantes" rows="3"></textarea>
+      </div>
+      <div class="campo">
+        <label>Posibles nichos en México</label>
+        <textarea id="nichos" rows="3"></textarea>
+      </div>
+      <div class="campo">
+        <label>¿Se pueden pedir muestras al fabricante?</label>
+        <div class="radio-group">
+          <label class="radio-opt"><input type="radio" name="muestras" value="Sí" onchange="toggleMuestras(this)"> Sí</label>
+          <label class="radio-opt"><input type="radio" name="muestras" value="No" onchange="toggleMuestras(this)"> No</label>
+        </div>
+        <div class="sub-campo" id="sub-muestras">
+          <div class="campo">
+            <label style="font-size:11px;color:var(--texto-dim);text-transform:uppercase;letter-spacing:0.5px;">¿A quién?</label>
+            <textarea id="aQuien" rows="2"></textarea>
+          </div>
+          <div class="seccion-titulo" style="margin-top:8px;">Solicitud de autorización de incorporación</div>
+          <div class="campo">
+            <label style="font-size:11px;color:var(--texto-dim);text-transform:uppercase;letter-spacing:0.5px;">Fecha de solicitud</label>
+            <input type="date" id="fechaSolicitud">
+          </div>
+          <div class="campo">
+            <label style="font-size:11px;color:var(--texto-dim);text-transform:uppercase;letter-spacing:0.5px;">Fecha de respuesta</label>
+            <input type="date" id="fechaRespuesta" onchange="toggleEstado()">
+          </div>
+          <div id="sub-estado" style="display:none;">
+            <div class="campo">
+              <label style="font-size:11px;color:var(--texto-dim);text-transform:uppercase;letter-spacing:0.5px;">Estado de solicitud</label>
+              <div class="radio-group" style="flex-direction:column;gap:8px;margin-top:8px;">
+                <label class="radio-opt"><input type="radio" name="estado" value="Aprobado"> Aprobado</label>
+                <label class="radio-opt"><input type="radio" name="estado" value="Denegado"> Denegado</label>
+                <label class="radio-opt"><input type="radio" name="estado" value="Se retomó"> Se retomó</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sub-campo" id="sub-no-muestras" style="margin-top:8px;">
+          <label style="font-size:11px;color:var(--texto-dim);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:8px;">¿Se puede pedir muestra a distribuidor?</label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="muestrasDistribuidor" value="Sí" onchange="toggleMuestrasDistribuidor(this)"> Sí</label>
+            <label class="radio-opt"><input type="radio" name="muestrasDistribuidor" value="No"> No</label>
+          </div>
+          <div class="sub-campo" id="sub-aquien-distribuidor" style="margin-top:8px;">
+            <textarea id="aquienDistribuidor" rows="2" placeholder="¿A quién?"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="campo">
+        <label>Notas del segundo paso</label>
+        <textarea id="notas2" rows="3"></textarea>
+      </div>
+    </div>
+
+    <!-- PASO 4 -->
+    <div class="step-content" id="step-4">
+      <div class="seccion-titulo">Importaciones — Consulta con Mario</div>
+      <div class="campo">
+        <label>Fecha de consulta</label>
+        <input type="date" id="fechaConsultaMario">
+      </div>
+      <div class="campo">
+        <label>Fecha de respuesta final</label>
+        <input type="date" id="fechaRespuestaMario">
+      </div>
+      <div class="seccion-titulo" style="margin-top:16px;">Consulta con Jesús</div>
+      <div class="campo">
+        <label>Fecha de consulta</label>
+        <input type="date" id="fechaConsultaJesus">
+      </div>
+      <div class="campo">
+        <label>Fecha de respuesta final</label>
+        <input type="date" id="fechaRespuestaJesus">
+      </div>
+    </div>
+
+    <!-- PASO 5 -->
+    <div class="step-content" id="step-5">
+      <div class="seccion-titulo">Revisión de fabricantes — Solicitud de catálogo</div>
+      <div class="campo">
+        <label>Fecha de solicitud</label>
+        <input type="date" id="fechaSolicitudCatalogo">
+      </div>
+      <div class="campo">
+        <label>Fecha de selección</label>
+        <input type="date" id="fechaSeleccionCatalogo">
+      </div>
+      <div class="seccion-titulo" style="margin-top:16px;">Solicitud de muestras</div>
+      <div class="campo">
+        <label>Fecha de solicitud</label>
+        <input type="date" id="fechaSolicitudMuestras">
+      </div>
+      <div class="campo">
+        <label>Fecha estimada de entrega</label>
+        <input type="date" id="fechaEstimadaMuestras">
+      </div>
+      <div class="campo">
+        <label>Fecha de entrega</label>
+        <input type="date" id="fechaEntregaMuestras">
+      </div>
+      <div class="campo">
+        <label>Precios MOQs</label>
+        <textarea id="preciosMOQs" rows="3"></textarea>
+      </div>
+      <div class="campo">
+        <label>¿Cuál es el MOQ?</label>
+        <textarea id="cualMOQs" rows="2"></textarea>
+      </div>
+      <div class="campo">
+        <label>Notas del cuarto paso</label>
+        <textarea id="notas4" rows="3"></textarea>
+      </div>
+    </div>
+
+    <!-- PASO 6 -->
+    <div class="step-content" id="step-6">
+      <div class="seccion-titulo">Pruebas internas</div>
+      <div class="campo">
+        <label>¿Es un producto de calidad?</label>
+        <textarea id="esCalidad" rows="3"></textarea>
+      </div>
+      <div class="campo">
+        <label>¿Aporta a la línea (energía)?</label>
+        <textarea id="aportaLinea" rows="3"></textarea>
+      </div>
+      <div class="campo">
+        <label>Notas del sexto paso</label>
+        <textarea id="notas4b" rows="3"></textarea>
+      </div>
+    </div>
+
+    <!-- PASO 7 -->
+    <div class="step-content" id="step-7">
+      <div class="seccion-titulo">Documentación interna</div>
+      <div class="campo">
+        <label>¿Qué carta necesita?</label>
+        <div class="radio-group" style="flex-direction:column;gap:8px;">
+          <label class="radio-opt"><input type="radio" name="carta" value="NOM-001" onchange="toggleCarta(this)"> NOM-001</label>
+          <label class="radio-opt"><input type="radio" name="carta" value="NOM-058" onchange="toggleCarta(this)"> NOM-058</label>
+          <label class="radio-opt"><input type="radio" name="carta" value="Carta técnica / Dictamen técnico" onchange="toggleCarta(this)"> Carta técnica / Dictamen técnico</label>
+        </div>
+      </div>
+      <div id="campo-listado" style="display:none;" class="campo">
+        <div class="check-group">
+          <input type="checkbox" id="listadoComponentes">
+          <label for="listadoComponentes">Listado de componentes</label>
+        </div>
+      </div>
+      <div class="campo">
+        <div class="check-group"><input type="checkbox" id="etiquetas"><label for="etiquetas">Etiquetas</label></div>
+        <div class="check-group"><input type="checkbox" id="guias"><label for="guias">Guías de uso rápido</label></div>
+        <div class="check-group"><input type="checkbox" id="imagenes"><label for="imagenes">Imágenes</label></div>
+        <div class="check-group"><input type="checkbox" id="hojasDatos"><label for="hojasDatos">Hojas de datos</label></div>
+      </div>
+      <div class="campo">
+        <label>Notas del quinto paso</label>
+        <textarea id="notas5" rows="3"></textarea>
+      </div>
+    </div>
+
+    <!-- PASO 8 -->
+    <div class="step-content" id="step-8">
+      <div class="seccion-titulo">Investigación de mercado 2</div>
+      <p style="font-size:13px;color:var(--texto-dim);margin-bottom:16px;">
+        Este es el último paso. Una vez guardado el registro quedará como completado.
+      </p>
+      <div style="background:var(--superficie2);border:1px solid var(--borde);border-radius:10px;padding:16px;margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:600;color:var(--texto-dim);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Hoja de Monitoreo</div>
+        <div style="font-size:13px;color:var(--texto);">Se gestiona desde Google Sheets</div>
+      </div>
+      <div style="background:var(--superficie2);border:1px solid var(--borde);border-radius:10px;padding:16px;">
+        <div style="font-size:12px;font-weight:600;color:var(--texto-dim);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Stock y Pricing</div>
+        <div style="font-size:13px;color:var(--texto);">Se gestiona desde Google Sheets</div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-modal btn-prev" id="btn-prev" onclick="pasoAnterior()" style="display:none;">← Anterior</button>
+      <button class="btn-modal btn-draft" onclick="guardarBorrador()">Guardar</button>
+      <button class="btn-modal btn-next" id="btn-next" onclick="pasoSiguiente()">Siguiente →</button>
+      <button class="btn-modal btn-save" id="btn-save" onclick="guardarCompleto()" style="display:none;">✅ Completar</button>
+    </div>
+  </div>
+</div>
+
+<div class="loader-overlay" id="loader"><div class="spinner"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+  const { createClient } = supabase;
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let datos = {};
+  let pasoActual = 1;
+  let totalPasos = 8;
+  let registroEditandoId = null;
+  let tabActual = 'todos';
+
+  // ── Auth ──────────────────────────────────────────────
+  async function init() {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) { window.location.href = 'index.html'; return; }
+    document.getElementById('nav-email').textContent = data.session.user.email;
+    cargarRegistros();
+  }
+
+  async function logout() {
+    await sb.auth.signOut();
+    window.location.href = 'index.html';
+  }
+
+  // ── Cargar registros ──────────────────────────────────
+  async function cargarRegistros() {
+    const { data, error } = await sb.from('registros').select('*').order('fecha_actualizacion', { ascending: false });
+    if (error) { mostrarToast('Error al cargar registros', 'error'); return; }
+    renderRegistros(data || []);
+  }
+
+  function renderRegistros(registros) {
+    const grid = document.getElementById('registros-grid');
+    let filtrados = registros;
+
+    if (tabActual === 'borrador') filtrados = registros.filter(r => r.estado === 'BORRADOR');
+    if (tabActual === 'completo') filtrados = registros.filter(r => r.estado === 'COMPLETO');
+
+    if (filtrados.length === 0) {
+      grid.innerHTML = `<div class="empty-state"><div class="icon">📂</div><h3>No hay registros</h3><p>Crea un nuevo registro para comenzar</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = filtrados.map(r => {
+      const d = r.datos || {};
+      let colorClass = 'amarillo';
+      let badgeClass = 'badge-amarillo';
+      let badgeText = 'En proceso';
+
+      if (r.estado === 'COMPLETO') { colorClass = 'verde'; badgeClass = 'badge-verde'; badgeText = 'Completado'; }
+      else if (d.estado === 'Denegado') { colorClass = 'rojo'; badgeClass = 'badge-rojo'; badgeText = 'Denegado'; }
+      else if (d.estado === 'Se retomó') { colorClass = 'azul'; badgeClass = 'badge-azul'; badgeText = 'Retomado'; }
+
+      const totalP = d.saltarPaso7 ? 7 : 8;
+      const pasoMostrar = Math.min(r.paso_guardado || 1, totalP);
+
+      return `<div class="registro-card ${colorClass}" onclick="editarRegistro('${r.id}')">
+        <div class="registro-info">
+          <div class="registro-nombre">${r.nombre}</div>
+          <div class="registro-meta">
+            <span>Paso ${pasoMostrar} de ${totalP}</span>
+            <span>${d.encargado || ''}</span>
+            <span>${formatFecha(r.fecha_actualizacion)}</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="badge ${badgeClass}">${badgeText}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function formatFecha(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return `${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`;
+  }
+
+  function cambiarTab(tab, el) {
+    tabActual = tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    cargarRegistros();
+  }
+
+  // ── Modal ─────────────────────────────────────────────
+  function abrirNuevo() {
+    datos = {};
+    registroEditandoId = null;
+    pasoActual = 1;
+    totalPasos = 8;
+    document.getElementById('modal-titulo').textContent = 'Nuevo Registro';
+    limpiarFormulario();
+    renderSteps();
+    irAPaso(1);
+    document.getElementById('modal-overlay').classList.add('active');
+  }
+
+  async function editarRegistro(id) {
+    document.getElementById('loader').classList.add('active');
+    const { data, error } = await sb.from('registros').select('*').eq('id', id).single();
+    document.getElementById('loader').classList.remove('active');
+    if (error) { mostrarToast('Error al cargar registro', 'error'); return; }
+
+    registroEditandoId = id;
+    datos = data.datos || {};
+    datos.pasoGuardado = data.paso_guardado;
+    totalPasos = datos.saltarPaso7 ? 7 : 8;
+
+    document.getElementById('modal-titulo').textContent = data.nombre;
+    limpiarFormulario();
+    rellenarFormulario(datos);
+    renderSteps();
+    irAPaso(data.paso_guardado || 1);
+    document.getElementById('modal-overlay').classList.add('active');
+  }
+
+  function cerrarModal() {
+    document.getElementById('modal-overlay').classList.remove('active');
+  }
+
+  function limpiarFormulario() {
+    document.querySelectorAll('.modal input[type="text"], .modal input[type="date"], .modal textarea').forEach(el => el.value = '');
+    document.querySelectorAll('.modal input[type="radio"], .modal input[type="checkbox"]').forEach(el => el.checked = false);
+    document.querySelectorAll('.sub-campo').forEach(el => el.classList.remove('visible'));
+    document.getElementById('campo-empresa').style.display = 'none';
+    document.getElementById('campo-fabricante').style.display = 'none';
+    document.getElementById('campo-listado').style.display = 'none';
+    document.getElementById('sub-estado').style.display = 'none';
+  }
+
+  function rellenarFormulario(d) {
+    const set = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; };
+    const radio = (name, val) => { if (!val) return; const r = document.querySelector(`input[name="${name}"][value="${val}"]`); if (r) r.checked = true; return r; };
+    const check = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+
+    set('encargado', d.encargado); set('proyecto', d.proyecto); set('empresa', d.empresa);
+    set('fechaInicio', d.fechaInicio); set('fabricanteProducto', d.fabricanteProducto);
+    set('dondeEstamos', d.dondeEstamos); set('plataformas', d.plataformas);
+    set('cualCompetencia', d.cualCompetencia); set('mercados', d.mercados);
+    set('soluciones', d.soluciones); set('cualComplementaria', d.cualComplementaria);
+    set('tendencia', d.tendencia); set('notas1', d.notas1);
+    set('fabricantes', d.fabricantes); set('nichos', d.nichos);
+    set('aQuien', d.aQuien); set('fechaSolicitud', d.fechaSolicitud);
+    set('fechaRespuesta', d.fechaRespuesta); set('notas2', d.notas2);
+    set('fechaConsultaMario', d.fechaConsultaMario); set('fechaRespuestaMario', d.fechaRespuestaMario);
+    set('fechaConsultaJesus', d.fechaConsultaJesus); set('fechaRespuestaJesus', d.fechaRespuestaJesus);
+    set('fechaSolicitudCatalogo', d.fechaSolicitudCatalogo); set('fechaSeleccionCatalogo', d.fechaSeleccionCatalogo);
+    set('fechaSolicitudMuestras', d.fechaSolicitudMuestras); set('fechaEstimadaMuestras', d.fechaEstimadaMuestras);
+    set('fechaEntregaMuestras', d.fechaEntregaMuestras); set('preciosMOQs', d.preciosMOQs);
+    set('cualMOQs', d.cualMOQs); set('notas4', d.notas4);
+    set('esCalidad', d.esCalidad); set('aportaLinea', d.aportaLinea); set('notas4b', d.notas4b);
+    set('notas5', d.notas5);
+    check('listadoComponentes', d.listadoComponentes); check('etiquetas', d.etiquetas);
+    check('guias', d.guias); check('imagenes', d.imagenes); check('hojasDatos', d.hojasDatos);
+
+    const tipoR = radio('tipo', d.tipo); if (tipoR) toggleTipo(tipoR);
+    const prodR = radio('producto', d.producto); if (prodR) toggleProducto(prodR);
+    const compR = radio('competencia', d.competencia); if (compR) toggleCompetencia(compR);
+    const complR = radio('complementaria', d.complementaria); if (complR) toggleComplementaria(complR);
+    const muestrR = radio('muestras', d.muestras); if (muestrR) toggleMuestras(muestrR);
+    radio('muestrasDistribuidor', d.muestrasDistribuidor);
+    radio('estado', d.estado);
+    radio('carta', d.carta); if (d.carta) toggleCarta({ value: d.carta });
+    if (d.fechaRespuesta) toggleEstado();
+    set('aquienDistribuidor', d.aquienDistribuidor);
+  }
+
+  // ── Steps ─────────────────────────────────────────────
+  function renderSteps() {
+    const nav = document.getElementById('steps-nav');
+    nav.innerHTML = Array.from({ length: totalPasos }, (_, i) => {
+      const n = i + 1;
+      return `<div class="step-dot ${n === pasoActual ? 'active' : ''}" id="dot-${n}" onclick="irAPaso(${n})">${n}</div>`;
+    }).join('');
+  }
+
+  function irAPaso(n) {
+    document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+    const step = document.getElementById(`step-${n}`);
+    if (step) step.classList.add('active');
+
+    document.querySelectorAll('.step-dot').forEach((d, i) => {
+      d.classList.remove('active', 'done');
+      if (i + 1 === n) d.classList.add('active');
+      else if (i + 1 < n) d.classList.add('done');
+    });
+
+    pasoActual = n;
+    document.getElementById('btn-prev').style.display = n > 1 ? 'block' : 'none';
+    document.getElementById('btn-next').style.display = n < totalPasos ? 'block' : 'none';
+    document.getElementById('btn-save').style.display = n === totalPasos ? 'block' : 'none';
+  }
+
+  function pasoSiguiente() {
+    if (pasoActual === 1 && !validarPaso1()) return;
+    recopilarPasoActual();
+
+    if (pasoActual === 3) {
+      const estado = datos.estado;
+      if (estado === 'Denegado') { mostrarToast('⛔ Proyecto denegado. Cambia el estado para continuar.', 'error'); return; }
+    }
+
+    const siguiente = pasoActual + 1;
+    if (siguiente <= totalPasos) irAPaso(siguiente);
+  }
+
+  function pasoAnterior() {
+    recopilarPasoActual();
+    if (pasoActual > 1) irAPaso(pasoActual - 1);
+  }
+
+  // ── Validación ────────────────────────────────────────
+  function validarPaso1() {
+    let valido = true;
+    const mostrar = (id, show) => { document.getElementById(id).style.display = show ? 'block' : 'none'; };
+
+    const encargado = document.getElementById('encargado').value.trim();
+    const proyecto = document.getElementById('proyecto').value.trim();
+    const tipo = document.querySelector('input[name="tipo"]:checked');
+    const fecha = document.getElementById('fechaInicio').value;
+    const empresa = document.getElementById('empresa').value.trim();
+
+    mostrar('err-encargado', !encargado);
+    mostrar('err-proyecto', !proyecto);
+    mostrar('err-tipo', !tipo);
+    mostrar('err-fecha', !fecha);
+
+    if (!encargado || !proyecto || !tipo || !fecha) valido = false;
+
+    if (tipo && tipo.value === 'Proyecto o Negocio') {
+      mostrar('err-empresa', !empresa);
+      if (!empresa) valido = false;
+    }
+
+    if (tipo && tipo.value === 'Producto') {
+      const producto = document.querySelector('input[name="producto"]:checked');
+      mostrar('err-producto', !producto);
+      if (!producto) valido = false;
+    }
+
+    return valido;
+  }
+
+  // ── Recopilar ─────────────────────────────────────────
+  function recopilarPasoActual() {
+    const get = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    const getRadio = name => { const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ''; };
+    const getCheck = id => { const el = document.getElementById(id); return el ? el.checked : false; };
+
+    if (pasoActual === 1) {
+      datos.encargado = get('encargado'); datos.proyecto = get('proyecto');
+      datos.tipo = getRadio('tipo'); datos.empresa = get('empresa');
+      datos.fechaInicio = get('fechaInicio'); datos.producto = getRadio('producto');
+      datos.fabricanteProducto = get('fabricanteProducto');
+      datos.saltarPaso7 = datos.producto === 'Cargador';
+      totalPasos = datos.saltarPaso7 ? 7 : 8;
+      renderSteps();
+    } else if (pasoActual === 2) {
+      datos.dondeEstamos = get('dondeEstamos'); datos.plataformas = get('plataformas');
+      datos.competencia = getRadio('competencia'); datos.cualCompetencia = get('cualCompetencia');
+      datos.mercados = get('mercados'); datos.soluciones = get('soluciones');
+      datos.complementaria = getRadio('complementaria'); datos.cualComplementaria = get('cualComplementaria');
+      datos.tendencia = get('tendencia'); datos.notas1 = get('notas1');
+    } else if (pasoActual === 3) {
+      datos.fabricantes = get('fabricantes'); datos.nichos = get('nichos');
+      datos.muestras = getRadio('muestras'); datos.aQuien = get('aQuien');
+      datos.fechaSolicitud = get('fechaSolicitud'); datos.fechaRespuesta = get('fechaRespuesta');
+      datos.estado = getRadio('estado'); datos.notas2 = get('notas2');
+      datos.muestrasDistribuidor = getRadio('muestrasDistribuidor');
+      datos.aquienDistribuidor = get('aquienDistribuidor');
+    } else if (pasoActual === 4) {
+      datos.fechaConsultaMario = get('fechaConsultaMario'); datos.fechaRespuestaMario = get('fechaRespuestaMario');
+      datos.fechaConsultaJesus = get('fechaConsultaJesus'); datos.fechaRespuestaJesus = get('fechaRespuestaJesus');
+    } else if (pasoActual === 5) {
+      datos.fechaSolicitudCatalogo = get('fechaSolicitudCatalogo'); datos.fechaSeleccionCatalogo = get('fechaSeleccionCatalogo');
+      datos.fechaSolicitudMuestras = get('fechaSolicitudMuestras'); datos.fechaEstimadaMuestras = get('fechaEstimadaMuestras');
+      datos.fechaEntregaMuestras = get('fechaEntregaMuestras'); datos.preciosMOQs = get('preciosMOQs');
+      datos.cualMOQs = get('cualMOQs'); datos.notas4 = get('notas4');
+    } else if (pasoActual === 6) {
+      datos.esCalidad = get('esCalidad'); datos.aportaLinea = get('aportaLinea'); datos.notas4b = get('notas4b');
+    } else if (pasoActual === 7) {
+      datos.carta = getRadio('carta'); datos.listadoComponentes = getCheck('listadoComponentes');
+      datos.etiquetas = getCheck('etiquetas'); datos.guias = getCheck('guias');
+      datos.imagenes = getCheck('imagenes'); datos.hojasDatos = getCheck('hojasDatos');
+      datos.notas5 = get('notas5');
+    }
+  }
+
+  // ── Guardar ───────────────────────────────────────────
+  async function guardarBorrador() {
+    recopilarPasoActual();
+    datos.pasoGuardado = pasoActual;
+
+    document.getElementById('loader').classList.add('active');
+
+    const payload = {
+      nombre: datos.proyecto || 'Sin nombre',
+      estado: 'BORRADOR',
+      paso_guardado: pasoActual,
+      total_pasos: totalPasos,
+      fecha_actualizacion: new Date().toISOString(),
+      datos: datos
+    };
+
+    let error;
+    if (registroEditandoId) {
+      ({ error } = await sb.from('registros').update(payload).eq('id', registroEditandoId));
+    } else {
+      const { data, error: err } = await sb.from('registros').insert(payload).select().single();
+      error = err;
+      if (data) registroEditandoId = data.id;
+    }
+
+    document.getElementById('loader').classList.remove('active');
+    if (error) { mostrarToast('Error al guardar', 'error'); return; }
+    mostrarToast('✅ Guardado correctamente', 'success');
+    cargarRegistros();
+  }
+
+  async function guardarCompleto() {
+    recopilarPasoActual();
+    datos.pasoGuardado = totalPasos;
+    datos.completo = true;
+
+    document.getElementById('loader').classList.add('active');
+
+    const payload = {
+      nombre: datos.proyecto || 'Sin nombre',
+      estado: 'COMPLETO',
+      paso_guardado: totalPasos,
+      total_pasos: totalPasos,
+      fecha_actualizacion: new Date().toISOString(),
+      datos: datos
+    };
+
+    let error;
+    if (registroEditandoId) {
+      ({ error } = await sb.from('registros').update(payload).eq('id', registroEditandoId));
+    } else {
+      const { data, error: err } = await sb.from('registros').insert(payload).select().single();
+      error = err;
+    }
+
+    document.getElementById('loader').classList.remove('active');
+    if (error) { mostrarToast('Error al guardar', 'error'); return; }
+    mostrarToast('✅ Registro completado', 'success');
+    cerrarModal();
+    cargarRegistros();
+  }
+
+  // ── Toggles ───────────────────────────────────────────
+  function toggleTipo(radio) {
+    const sub = document.getElementById('sub-producto');
+    const campoEmpresa = document.getElementById('campo-empresa');
+    const campoFabricante = document.getElementById('campo-fabricante');
+    if (radio.value === 'Producto') {
+      sub.classList.add('visible');
+      campoEmpresa.style.display = 'none';
+    } else {
+      sub.classList.remove('visible');
+      document.querySelectorAll('input[name="producto"]').forEach(r => r.checked = false);
+      campoFabricante.style.display = 'none';
+      campoEmpresa.style.display = 'block';
+    }
+  }
+
+  function toggleProducto(radio) {
+    document.getElementById('campo-fabricante').style.display = 'block';
+    datos.saltarPaso7 = radio.value === 'Cargador';
+    totalPasos = datos.saltarPaso7 ? 7 : 8;
+    renderSteps();
+  }
+
+  function toggleCompetencia(radio) {
+    document.getElementById('sub-competencia').classList.toggle('visible', radio.value === 'Sí');
+  }
+
+  function toggleComplementaria(radio) {
+    document.getElementById('sub-complementaria').classList.toggle('visible', radio.value === 'Complementaria');
+  }
+
+  function toggleMuestras(radio) {
+    document.getElementById('sub-muestras').classList.toggle('visible', radio.value === 'Sí');
+    document.getElementById('sub-no-muestras').style.display = radio.value === 'No' ? 'block' : 'none';
+  }
+
+  function toggleMuestrasDistribuidor(radio) {
+    document.getElementById('sub-aquien-distribuidor').classList.toggle('visible', radio.value === 'Sí');
+  }
+
+  function toggleEstado() {
+    const fecha = document.getElementById('fechaRespuesta').value;
+    document.getElementById('sub-estado').style.display = fecha ? 'block' : 'none';
+  }
+
+  function toggleCarta(radio) {
+    document.getElementById('campo-listado').style.display = radio.value === 'NOM-058' ? 'block' : 'none';
+    if (radio.value !== 'NOM-058') document.getElementById('listadoComponentes').checked = false;
+  }
+
+  // ── Toast ─────────────────────────────────────────────
+  function mostrarToast(msg, tipo = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${tipo} show`;
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  init();
+</script>
+</body>
+</html>
